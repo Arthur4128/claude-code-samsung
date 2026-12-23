@@ -1,100 +1,146 @@
-# Claude Code on Samsung TV and Family Hub fridge
+# 📺 claude-code-samsung — make your Samsung TV and fridge smarter with Claude Code
 
-Ask [Claude Code](https://code.claude.com/docs) questions on your Samsung TV or Family Hub fridge, from a web page or, experimentally, through Bixby.
+> **Early version.** Nobody has confirmed it on a real Samsung TV or Family Hub fridge yet. See [what has been tested](#-what-has-been-tested).
+
+Ask anything on your Samsung TV or Family Hub fridge and let **Claude Code** answer. The screen shows the question and the answer. Claude Code, running on your computer, does the thinking.
 
 ```
-You ──► TV or fridge ──► web page or Bixby ──► your computer (Claude Code)
+You ──► TV or fridge browser ──► your computer ──► Claude Code
 ```
 
-The device is the ears and the mouth. **Claude Code is the brain.** It uses the Claude Code you already have, with your own sign-in, so there is no API key to set up. **The computer must be on**, with the server running. A mini PC works too.
+---
 
-**Status: early version, not yet tested on a Samsung device.** There are two ways in. Start with the first.
+## 💡 Not a programmer? This is for you
 
-| | Web page | Bixby capsule |
+You set this up **by talking to Claude Code**. You don't need to know how to program or remember any commands.
+
+1. Install [Claude Code](https://code.claude.com/docs/en/setup).
+2. [Download this project](https://github.com/Arthur4128/claude-code-samsung/archive/refs/heads/main.zip), unzip it and open the folder in Claude Code.
+3. Ask, in these words:
+
+   > *"Help me set up Claude Code on my Samsung TV or fridge from scratch, step by step. Guide me and run the commands for me."*
+
+Everything Claude Code needs to know is in [`CLAUDE.md`](CLAUDE.md), which it reads by itself. The steps below show you the way, and also work if you prefer to do it by hand. 🙂
+
+---
+
+## ✅ What you need
+
+| What | Where | Cost |
 |---|---|---|
-| Where it works | Any TV, fridge, tablet or phone with a web browser | Bixby devices that accept capsules |
-| How you ask | On-screen keyboard, or its microphone if it has one | "Hi Bixby, ask Home Claude…" |
-| Remembers the conversation | Yes | No, each question stands alone |
-| Where the server must be | On your home network | On a public `https://` address |
-| Extra accounts | None | Samsung developer account |
-| Status | Tested in a desktop browser, not on a Samsung device | **Experimental**: never compiled or run |
+| A **Claude Code** account | [claude.com](https://claude.com/pricing) | Paid plan or API credit (see below) |
+| A **computer that stays on** (Windows, Mac or Linux) | — | — |
+| **Node.js** 20.6 or later | [nodejs.org](https://nodejs.org) | Free |
+| A **Samsung TV** or **Family Hub fridge** with a web browser | — | — |
 
-## What it can do
+---
 
-- **Answer questions**, with follow-ups, and search the web for news, weather or scores.
-- **Work on files in one folder**, only if you [turn that on](server#let-it-work-on-files). It is off by default.
+## ⚠️ The one required cost: Claude Code
 
-It never runs commands, and it does not control lights, music or the device itself.
+Claude Code [does not work with the free Claude plan](https://code.claude.com/docs/en/setup). You need a paid plan, such as Pro or Max, or a Console account with API credit. If you already use Claude Code, you have this.
 
-## Get started
+> Without it, your Samsung TV or fridge will say that Claude Code is signed out, even if everything else is right.
 
-**Let Claude Code set it up.** You don't need to know how to program. Install [Claude Code](https://code.claude.com/docs), open this folder in it and say:
+---
 
-> Help me set this up from scratch, step by step.
+## 🚀 Step by step (7 steps)
 
-It reads [CLAUDE.md](CLAUDE.md) and guides you.
+> Remember: you can ask Claude Code to do these with you.
 
-**Or do it by hand.** Set up the [server](server) first, then continue below.
+1. **Install Claude Code and sign in.** On the computer that will stay on:
 
-## 1. The web page
+   Windows (PowerShell):
+   ```powershell
+   irm https://claude.ai/install.ps1 | iex
+   ```
+   Mac or Linux:
+   ```sh
+   curl -fsSL https://claude.ai/install.sh | bash
+   ```
+   Open a **new** terminal, run `claude` and sign in through the browser. Then check that it answers:
+   ```sh
+   claude -p "Say hello"
+   ```
 
-Your [server](server) already serves it, and Claude Code answers from your computer. On the TV or fridge, open the browser and go to:
+2. **Get this project.** Install [Node.js](https://nodejs.org), then [download the project](https://github.com/Arthur4128/claude-code-samsung/archive/refs/heads/main.zip) and unzip it.
 
-```
-http://YOUR-COMPUTER:8787/
-```
+3. **Start the server.** This is the small program that connects your Samsung TV or fridge to Claude Code. In a terminal inside the project's `server` folder:
+   ```sh
+   npm run setup
+   npm start
+   ```
+   The first command creates `server/.env` with your **home token**, the password your device will use. Leave the window open: closing it stops the server.
 
-Enter your home token once. The screen remembers it, so add the page to your favourites.
+4. **Ask the first question on the computer.** Open <http://127.0.0.1:8787>, enter the token from `server/.env` and ask something. Don't go on until you get an answer.
 
-To avoid typing the token on a TV, open `http://YOUR-COMPUTER:8787/#token=YOUR_HOME_TOKEN` instead. The page removes the token from the address bar. Treat that link like a password.
+   To open that file, use a second terminal in the same folder and run `notepad .env` on Windows or `open -e .env` on a Mac.
 
-If an answer takes long, the screen says so. Enter "continue" to get it.
+5. **Let your home network reach it.**
+   - In `server/.env`, change `HOST=127.0.0.1` to `HOST=0.0.0.0`. Press **Ctrl + C** in the server window and run `npm start` again.
+   - If the computer asks about the firewall, allow **private** networks only.
+   - Find the computer's address: `ipconfig` on Windows (the *IPv4* line), `ipconfig getifaddr en0` on a Mac, `hostname -I` on Linux. It looks like `192.168.1.20`.
+   - On your phone, on the same Wi-Fi, open `http://192.168.1.20:8787` with your own address. You should see the same page.
+   - Turn off automatic sleep on the computer.
 
-Anyone who can use the screen can use your Claude Code account. **Disconnect this screen** removes the token.
+6. **Open the page on the TV or fridge.** In its web browser, go to `http://YOUR-COMPUTER:8787/` with the address from step 5. Enter your home token once and add the page to your favourites. To avoid typing the token, open `http://YOUR-COMPUTER:8787/#token=YOUR_HOME_TOKEN` instead, and treat that link like a password.
 
-Reading answers aloud and the **Speak** button appear only when the browser supports them. Many browsers allow the microphone only on `https://` pages, so expect to use the on-screen keyboard. Some send speech to their maker for recognition.
+7. **Try it** 🎉 Type a question with the on-screen keyboard and choose **Ask**.
 
-## 2. The Bixby capsule
+> 🔒 **Never open port 8787 to the internet**, and never share your home token.
 
-A capsule is to Bixby what a skill is to Alexa. Samsung's [list of targets](https://bixbydevelopers.com/dev/docs/reference/type/capsule.targets.target) includes TVs and Family Hub fridges in US English, which this capsule uses. We don't know whether the newer AI version of Bixby still runs personal capsules. That is the first thing to find out.
+---
 
-Bixby calls your server from Samsung's side, so a home address such as `192.168.1.20` will not work. You need a tunnel with an `https://` address, such as [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/). That puts your server on the internet, protected only by the home token. Use it for testing, close it afterwards, and never with `WORK_FOLDER` turned on.
+## 🗣️ Everyday use
 
-1. Create an account and a team in the [Bixby Developer Center](https://bixbydevelopers.com), then install Bixby Developer Studio.
-2. Open the `bixby-capsule` folder in the Studio.
-3. In `capsule.bxb`, replace `yourteam` with your team namespace.
-4. In `resources/base/capsule.properties`, set your public server address.
-5. In the Developer Center, under **Configuration & Secrets**, add a secret called `home.token`. Never put the token in a file.
-6. Teach it to understand questions. Training files can only be made in the Studio: open **Training**, choose the `en` source and add each sentence below. Set the goal to `AskClaude` and mark the words in brackets as `Question`.
-   - [why is the sky blue]
-   - [how long should I boil an egg]
-   - [what is the capital of Australia]
-   - tell me [how rainbows form]
-   - explain [what a black hole is]
-   - I want to know [who invented the telephone]
-7. Compile the training, then try it in the Studio's simulator as a TV and as a fridge.
-8. Follow Samsung's **On-Device Testing** guide to try it on your own device.
+- Open the page from your favourites and ask. You can ask follow-ups.
+- Enter **"continue"** if it says it is still working on the answer.
+- **Disconnect this screen** removes your token from the TV or fridge.
 
-Bixby waits at most 30 seconds. If Claude Code needs longer than 22, Bixby says it is still working, but this version cannot fetch that answer later. Ask something shorter.
+> The **Speak** button and spoken answers appear only if the browser supports them. Many browsers allow the microphone only on `https://` pages, so expect to type.
 
-## Good to know
+**Want to use your voice?** There is an experimental [Bixby capsule](bixby-capsule), for "Hi Bixby, ask Home Claude…". It has never been compiled and needs a public address, so start with the page.
 
-- **Usage.** Questions count towards your Claude Code usage limits, or are billed if you signed in with an API account.
-- **Personal use.** Your server uses your own Claude Code account. Don't offer it to other people as a service, and check Anthropic's terms for your plan.
-- **Privacy.** Questions go to Anthropic, and sometimes to web searches. The device or browser maker may process your voice. Claude Code keeps session transcripts on the computer, like any other session.
-- **Anyone who can talk to a connected device can use it**, guests and children included.
-- **Not for emergencies**, and answers can be wrong.
+It can answer questions and search the web. It never runs commands, and it does not control lights, music or the device itself. It can also work on files in one folder, but only if you [turn that on](TECHNICAL.md#let-it-work-on-files).
 
-## Help wanted
+---
 
-The server has automated tests with a stand-in for Claude Code, but nobody has confirmed a real answer or real hardware yet. Does the [web page](#1-the-web-page) work in your TV or fridge browser? Does the [Bixby capsule](#2-the-bixby-capsule) compile and run?
+## 💰 Costs
 
-Please open an issue with the model, software version, what you tried and what happened. "It didn't work" is just as useful. Never include your home token.
+- **Claude Code:** each question counts towards your plan's usage limits, or is billed if you use API credit.
+- **This project:** free. It needs no server rental or cloud account.
 
-## Other devices
+---
 
-The same idea for [HomePod](https://github.com/Arthur4128/claude-code-homepod) and [Apple TV](https://github.com/Arthur4128/claude-code-apple-tv).
+## 🧪 What has been tested
+
+| Part | Result |
+|---|---|
+| Server | ✅ Automated tests, with a stand-in for Claude Code |
+| A real answer from Claude Code | ❌ Not tested yet |
+| Page in a desktop browser | ✅ Works, with a stand-in for Claude Code |
+| Page on a real Samsung TV or fridge | ❌ Not tested yet |
+| Bixby capsule | ❌ Never compiled |
+
+**You can help.** Does the page work in your TV or fridge browser? Does the [Bixby capsule](bixby-capsule) compile? Please [open an issue](https://github.com/Arthur4128/claude-code-samsung/issues) with the model, software version and what happened. "It didn't work" is just as useful. Never include your home token.
+
+---
+
+## 🧠 Technical details and pitfalls (for Claude Code, not for you)
+
+The exact commands, the architecture and the **setup pitfalls** are in [`CLAUDE.md`](CLAUDE.md). Claude Code reads it automatically, so you don't have to.
+
+## 📚 Full technical reference
+
+Permissions, privacy, file access, slow answers and the API are in [TECHNICAL.md](TECHNICAL.md).
+
+## 🏠 Other devices
+
+[HomePod](https://github.com/Arthur4128/claude-code-homepod) · [Apple TV](https://github.com/Arthur4128/claude-code-apple-tv)
+
+## ✍️ Credits
+
+Made by [Arthur4128](https://github.com/Arthur4128) with Claude Code. The idea and the way this repository is organised were inspired by [alexa-claude](https://github.com/anagsoares/alexa-claude), by Ana G. Soares, which brings Claude to Alexa. The code here is new.
 
 ## License
 
-[MIT](LICENSE). This is an unofficial community project. It is not affiliated with or endorsed by Anthropic, Apple or Samsung, and their names and trademarks belong to them.
+MIT, see [LICENSE.md](LICENSE.md). This is an unofficial community project. It is not affiliated with or endorsed by Anthropic, Apple, Samsung or Amazon, and their names and trademarks belong to them.
