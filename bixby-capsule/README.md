@@ -4,7 +4,7 @@
 
 A capsule is to Bixby what a skill is to Alexa. Samsung's [list of targets](https://bixbydevelopers.com/dev/docs/reference/type/capsule.targets.target) includes TVs and Family Hub fridges in US English, which this capsule uses. We don't know whether the newer AI version of Bixby still runs personal capsules. That is the first thing to find out.
 
-Bixby calls your server from Samsung's side, so a home address such as `192.168.1.20` will not work. You need a tunnel with an `https://` address, such as [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/). That puts your server on the internet, protected only by the home token. Use it for testing, close it afterwards, and never with `WORK_FOLDER` turned on.
+Bixby calls your server from Samsung's side, so a home address such as `192.168.1.20` will not work. You need a tunnel with an `https://` address, such as [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/). That puts your server on the internet, protected only by the home token. Use it for testing, close it afterwards, and never with `WORK_FOLDER` or `actions.json`.
 
 1. Create an account and a team in the [Bixby Developer Center](https://bixbydevelopers.com), then install Bixby Developer Studio.
 2. Open this folder in the Studio.

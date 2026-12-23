@@ -39,11 +39,26 @@ README.md                the 7 steps
 TECHNICAL.md             permissions, privacy, API
 bixby-capsule/           experimental voice version for Bixby
 server/src/brain.js      starts Claude Code and sets what it may do
-server/src/home.js       conversations and spoken errors
+server/src/home.js       conversations, confirmations and spoken errors
+server/src/actions.js    checks and runs the actions on the person's list
+server/actions.example.json   sample actions
 server/src/app.js        web server and token check
 server/web/index.html    the page for asking from a browser
 server/test/             automated tests
 ```
+
+## Doing things, not only answering
+
+This is the main reason to use the project: the device's own assistant does what it knows, and Claude Code does what it can't. It works through `server/actions.json`, described in `TECHNICAL.md`.
+
+Once a normal question works on the device, offer to set it up:
+
+1. Ask what the person wishes the device could do.
+2. Find a program or address that does it on their computer, and test the command with them.
+3. Write it in `server/actions.json`, with fixed `choices`. Keep the confirmation on unless it is harmless for any visitor.
+4. The person restarts the server and tries it out loud.
+
+Say clearly that the assistant never hands over by itself.
 
 ## Pitfalls
 
@@ -105,6 +120,8 @@ curl http://127.0.0.1:8787/health   # is the server running?
 | "not allowed to use the server" | The token on the device differs from `HOME_TOKEN` |
 | "I can't find Claude Code" | See pitfall 3 |
 | "Claude Code is signed out" | The person runs `claude` in a terminal and signs in |
+| "I can't do that one" | The action or choice is not in `server/actions.json` |
+| "I tried, but that didn't work" | Run the action's command in a terminal to see the error |
 | "reached a usage limit" | Wait for the limit to reset |
 
 ## How to talk to it
@@ -119,6 +136,7 @@ Samsung does not let the TV's own voice button send questions to Claude Code. On
 
 - Never commit `.env` or a token.
 - Never open the server's port to the internet.
+- Never add an action the person did not ask for, or one that deletes, buys, sends messages or unlocks doors. Never let an action run free text or a shell command built from speech.
 - Leave `WORK_FOLDER` off unless the person asks for it. If they do, explain the risk in `TECHNICAL.md` first.
 - Do not loosen the permissions in `server/src/brain.js`, and never turn on files and web together.
 - Run `npm test` after every change in `server`. Errors must keep an `answer`, because the device has to say something.

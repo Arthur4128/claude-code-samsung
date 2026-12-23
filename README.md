@@ -10,6 +10,22 @@ You ──► TV or fridge browser ──► your computer ──► Claude Code
 
 ---
 
+## ✨ What makes it different
+
+Your TV or fridge does what it knows. **Claude Code does what it can't.**
+
+Open the page and ask for something the TV or fridge cannot do:
+
+> **You:** "Check how much space is left on my computer."
+> **Claude Code:** runs the check on your computer.
+> **Screen:** "You have about 200 gigabytes left."
+
+It can do anything you put on its **[list of actions](TECHNICAL.md#let-it-do-things)**: open an app, turn on a light through your smart home system, run a script. You decide what is on the list. Nothing else can run, and important actions need a spoken "yes".
+
+**One limit:** the TV's own assistant does not hand over by itself. You ask on the page.
+
+---
+
 ## 💡 Not a programmer? This is for you
 
 You set this up **by talking to Claude Code**. You don't need to know how to program or remember any commands.
@@ -100,7 +116,9 @@ Claude Code [does not work with the free Claude plan](https://code.claude.com/do
 
 **Want to use your voice?** There is an experimental [Bixby capsule](bixby-capsule), for "Hi Bixby, ask Home Claude…". It has never been compiled and needs a public address, so start with the page.
 
-It can answer questions and search the web. It never runs commands, and it does not control lights, music or the device itself. It can also work on files in one folder, but only if you [turn that on](TECHNICAL.md#let-it-work-on-files).
+It answers questions and searches the web from the start. Two more abilities are off until you turn them on: [doing things from your list](TECHNICAL.md#let-it-do-things) and [working on files in one folder](TECHNICAL.md#let-it-work-on-files). Ask Claude Code to help you set them up.
+
+If it asks you to confirm an action, answer **"yes"** or **"no"**.
 
 ---
 
@@ -116,6 +134,7 @@ It can answer questions and search the web. It never runs commands, and it does 
 | Part | Result |
 |---|---|
 | Server | ✅ Automated tests, with a stand-in for Claude Code |
+| Actions: running, confirming, refusing | ✅ Automated tests, with a stand-in for Claude Code |
 | A real answer from Claude Code | ❌ Not tested yet |
 | Page in a desktop browser | ✅ Works, with a stand-in for Claude Code |
 | Page on a real Samsung TV or fridge | ❌ Not tested yet |

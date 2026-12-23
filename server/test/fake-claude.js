@@ -11,4 +11,6 @@ if (question === "forever") await new Promise((r) => setTimeout(r, 60_000));
 if (question === "signed out") reply("Not logged in · Please run /login", { is_error: true });
 else if (question === "limit") reply("You've hit your usage limit", { is_error: true });
 else if (question === "crash") { console.log("oops"); process.exitCode = 1; }
+else if (question.startsWith("say ")) reply(question.slice(4));
+else if (question.includes("[Home server")) reply(`heard: ${question.replace(/\s+/g, " ")}`);
 else reply(`**${question}** | resume=${option("--resume")} | tools=${option("--tools")} | token=${process.env.HOME_TOKEN ?? "hidden"}`);

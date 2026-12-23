@@ -8,10 +8,43 @@ For installation, see the [README](README.md). The server is a small Node.js pro
 |---|---|---|
 | Search and read the web | Yes | No |
 | Read and change files | No | Only in that folder |
-| Run commands | No | No |
+| Do things from your list | Only if you create `actions.json` | Only if you create `actions.json` |
+| Run any other command | No | No |
 | Your connected services, hooks and plugins | No | No |
 
 Files and web are never on together. Otherwise, text hidden in a web page could trick Claude into sending your files somewhere.
+
+### Let it do things
+
+Copy `server/actions.example.json` to `server/actions.json`, keep only what you want, and restart the server. The examples are for Mac and Linux, and the light needs [Home Assistant](https://www.home-assistant.io/docs/automation/trigger/#webhook-trigger). Claude Code can help you write actions for your own computer.
+
+```json
+{
+  "light": {
+    "does": "Turn a light on or off",
+    "run": ["curl", "-sf", "-X", "POST", "http://homeassistant.local:8123/api/webhook/{room}-{state}"],
+    "choices": { "room": ["kitchen", "bedroom"], "state": ["on", "off"] },
+    "confirm": false
+  }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `does` | What it does, in a few words. Claude reads this to decide when to use it, and you hear it when asked to confirm |
+| `run` | The program and its arguments, as a list. No shell is involved |
+| `choices` | The only values allowed for each `{name}` in `run` |
+| `confirm` | Needs a spoken "yes" first. On unless you write `false` |
+
+How it stays under control:
+
+- Claude can only ask for an action by name. The server checks the name and choices against your list and runs it. Claude never writes a command.
+- "Yes" works once, for the action just named, within two minutes.
+- An action has 60 seconds. "Stop" cancels it. One question can run up to three actions.
+- What the program prints is sent to Claude so it can tell you the result. Don't list programs that print passwords.
+- `actions.json` can hold private addresses, so git ignores it.
+
+Use `"confirm": false` only for things you would let any visitor do. A misleading web page could also try to trigger an action, and the spoken "yes" is what stops it. Leave out anything that deletes, buys, sends messages or unlocks doors.
 
 ### Let it work on files
 

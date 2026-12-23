@@ -1,0 +1,22 @@
+{
+  "open_music": {
+    "does": "Open the music app on the computer",
+    "run": ["open", "-a", "Spotify"],
+    "confirm": false
+  },
+  "light": {
+    "does": "Turn a light on or off",
+    "run": ["curl", "-sf", "-X", "POST", "http://homeassistant.local:8123/api/webhook/{room}-{state}"],
+    "choices": { "room": ["kitchen", "bedroom"], "state": ["on", "off"] },
+    "confirm": false
+  },
+  "disk_space": {
+    "does": "Check how much disk space is left on the computer",
+    "run": ["df", "-h", "/"],
+    "confirm": false
+  },
+  "restart_computer": {
+    "does": "Restart the computer",
+    "run": ["sudo", "-n", "shutdown", "-r", "+1"]
+  }
+}
