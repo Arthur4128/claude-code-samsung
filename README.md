@@ -12,6 +12,14 @@ You ──► TV or fridge browser ──► your computer ──► Claude Code
 
 ## ✨ What makes it different
 
+### The screen is the ears and the mouth. Claude Code is the brain.
+
+| | Who | What it does |
+|---|---|---|
+| 👂 **Ears** | The page on your TV or fridge | Takes your question |
+| 🧠 **Brain** | **Claude Code** on your computer | Understands, thinks, searches and gets things done |
+| 👄 **Mouth** | The page on your TV or fridge | Shows the answer, and reads it aloud if the browser can |
+
 Your TV or fridge does what it knows. **Claude Code does what it can't.**
 
 Open the page and ask for something the TV or fridge cannot do:
