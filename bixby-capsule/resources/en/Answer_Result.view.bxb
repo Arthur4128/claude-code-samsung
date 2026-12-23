@@ -1,0 +1,19 @@
+result-view {
+  match {
+    Answer (this)
+  }
+  message {
+    template ("#{value(this)}")
+  }
+  render {
+    layout {
+      section {
+        content {
+          paragraph {
+            value ("#{value(this)}")
+          }
+        }
+      }
+    }
+  }
+}

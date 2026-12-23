@@ -1,0 +1,6 @@
+hints {
+  uncategorized {
+    hint ("Ask Home Claude why the sky is blue")
+    hint ("Ask Home Claude how long to boil an egg")
+  }
+}

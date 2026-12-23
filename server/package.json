@@ -1,0 +1,12 @@
+{
+  "name": "claude-code-samsung-server",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.6" },
+  "scripts": {
+    "setup": "node src/setup.js",
+    "start": "node --env-file=.env src/server.js",
+    "test": "node --test test/server.test.js"
+  }
+}

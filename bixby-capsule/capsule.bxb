@@ -1,0 +1,20 @@
+capsule {
+  // Replace "yourteam" with your team namespace from the Bixby Developer Center.
+  id (yourteam.claudeAtHome)
+  version (0.2.0)
+  format (3)
+  runtime-version (8) {
+    js-runtime-version (2)
+  }
+  targets {
+    target (bixby-mobile-en-US)
+    target (bixby-tv-en-US)
+    target (bixby-fridge-en-US)
+  }
+  store-countries {
+    all
+  }
+  store-sections {
+    section (EducationAndReference)
+  }
+}

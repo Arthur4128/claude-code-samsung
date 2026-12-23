@@ -1,0 +1,26 @@
+input-view {
+  match {
+    Question (question) {
+      to-input: AskClaude
+    }
+  }
+  message {
+    template ("What would you like to know?")
+  }
+  render {
+    form {
+      elements {
+        textarea {
+          id (question)
+          type (Question)
+          label (Question)
+          max-length (500)
+        }
+      }
+      on-submit {
+        goal: Question
+        value: viv.core.FormElement(question)
+      }
+    }
+  }
+}

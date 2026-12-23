@@ -1,0 +1,8 @@
+endpoints {
+  action-endpoints {
+    action-endpoint (AskClaude) {
+      accepted-inputs (question)
+      local-endpoint (AskClaude.js)
+    }
+  }
+}

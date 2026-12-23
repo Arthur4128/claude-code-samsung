@@ -1,0 +1,11 @@
+action (AskClaude) {
+  description (Sends one question to your own server and returns the answer)
+  type (Search)
+  collect {
+    input (question) {
+      type (Question)
+      min (Required) max (One)
+    }
+  }
+  output (Answer)
+}

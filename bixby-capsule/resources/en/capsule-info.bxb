@@ -1,0 +1,11 @@
+capsule-info {
+  display-name (Ask Claude Code)
+  dispatch-name (Home Claude)
+  developer-name (Your Name)
+  icon-asset (/images/icon.png)
+  description ("Ask Claude Code a question through your own computer. Unofficial.")
+  search-keywords {
+    keyword (questions)
+    keyword (assistant)
+  }
+}

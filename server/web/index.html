@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Ask Claude Code</title>
+<!-- Written in ES5 with simple CSS on purpose: TV and fridge browsers can be old. -->
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: #10201d; color: #f3f0e6; font: 28px/1.45 "Samsung One", "SamsungOne", "Segoe UI", Arial, sans-serif; }
+  main { max-width: 1300px; min-height: 100%; margin: 0 auto; padding: 48px 5%; display: flex; flex-direction: column; }
+  #question { margin: 0 0 16px; color: #9fb8b0; font-size: 28px; font-weight: 400; overflow-wrap: anywhere; }
+  #answer { flex: 1 0 auto; margin: 0 0 32px; font-size: 44px; line-height: 1.35; overflow-wrap: anywhere; }
+  form { display: flex; }
+  input { flex: 1; min-width: 0; padding: 20px 24px; border: 3px solid #4d6b63; border-radius: 10px; background: #18302b; color: #fff; font: inherit; }
+  input::placeholder { color: #9fb8b0; }
+  button { padding: 18px 30px; border: 3px solid transparent; border-radius: 10px; background: #28463f; color: #fff; font: inherit; cursor: pointer; }
+  form button { margin-left: 16px; }
+  .main { background: #f2b33d; color: #1c1605; font-weight: 700; }
+  button:focus, input:focus { outline: 5px solid #fff; outline-offset: 3px; }
+  button[disabled] { opacity: .5; cursor: default; }
+  .tools { margin-top: 16px; }
+  .tools button { margin: 0 12px 12px 0; padding: 12px 22px; font-size: 24px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 700px) {
+    body { font-size: 20px; } main { padding: 24px 20px; }
+    #question { font-size: 20px; } #answer { font-size: 28px; }
+    form { flex-wrap: wrap; } input { flex: 1 0 100%; }
+    form button { margin: 12px 12px 0 0; } .tools button { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="question">Ask Claude Code</h1>
+  <p id="answer" aria-live="polite">What would you like to know?</p>
+  <form id="ask">
+    <input id="text" autocomplete="off" maxlength="2000" aria-label="Your question" placeholder="Type a question, or use the microphone on the keyboard">
+    <button id="mic" type="button" hidden>Speak</button>
+    <button id="send" class="main" type="submit">Ask</button>
+  </form>
+  <div class="tools" id="tools">
+    <button id="again" type="button">New conversation</button>
+    <button id="voice" type="button" hidden>Read aloud: on</button>
+    <button id="forget" type="button">Disconnect this screen</button>
+  </div>
+</main>
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  var memory = {};
+  function load(key) { try { return localStorage.getItem(key); } catch (e) { return memory[key] || null; } }
+  function save(key, value) {
+    memory[key] = value;
+    try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value); } catch (e) {}
+  }
+
+  // The setup link is http://your-computer:8787/#token=... The part after # is never sent to the server.
+  var link = /[#&]token=([^&]+)/.exec(location.hash);
+  if (link) {
+    try { save("token", decodeURIComponent(link[1])); } catch (e) {}
+    if (window.history && history.replaceState) history.replaceState(null, "", location.pathname);
+  }
+
+  var token = load("token"), conversation = "", request = null;
+  var synth = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
+  var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var speaking = load("voice") !== "off";
+
+  function show(question, answer) { $("question").textContent = question; $("answer").textContent = answer; }
+  function quiet() { if (synth) synth.cancel(); }
+  function say(words) { quiet(); if (synth && speaking) synth.speak(new SpeechSynthesisUtterance(words)); }
+  function label() { $("voice").textContent = "Read aloud: " + (speaking ? "on" : "off"); }
+  function busy(on) { $("send").disabled = on; $("mic").disabled = on; }
+
+  function screen() {
+    var ready = !!token;
+    $("text").type = ready ? "text" : "password";
+    $("text").placeholder = ready ? "Type a question, or use the microphone on the keyboard" : "Home token";
+    $("text").setAttribute("aria-label", ready ? "Your question" : "Home token");
+    $("send").textContent = ready ? "Ask" : "Connect";
+    $("tools").hidden = !ready;
+    $("mic").hidden = !(ready && Recognition);
+    $("voice").hidden = !synth;
+    show("Ask Claude Code", ready ? "What would you like to know?" : "Enter your home token to connect this screen.");
+  }
+
+  function ask(question) {
+    var current = request = new XMLHttpRequest();
+    show(question, "Thinking…");
+    quiet();
+    busy(true);
+    function finish(answer, history) {
+      if (request !== current) return; // a newer action replaced this one
+      request = null;
+      conversation = history || "";
+      busy(false);
+      show(question, answer);
+      say(answer);
+    }
+    current.open("POST", "/ask");
+    current.setRequestHeader("Content-Type", "application/json");
+    current.setRequestHeader("Authorization", "Bearer " + token);
+    current.timeout = 30000;
+    current.onload = function () {
+      var reply = null;
+      try { reply = JSON.parse(current.responseText); } catch (e) {}
+      finish(reply && reply.answer ? reply.answer : "The server sent an answer I could not read.",
+        reply && current.status === 200 ? reply.history : conversation);
+    };
+    current.onerror = function () { finish("I could not reach your server. Please check the connection.", conversation); };
+    current.ontimeout = function () { finish("That took too long. Please try again.", conversation); };
+    try { current.send(JSON.stringify({ question: question, history: conversation })); }
+    catch (e) { current.onerror(); }
+  }
+
+  function reset() {
+    var old = request;
+    request = null;
+    if (old) old.abort();
+    conversation = "";
+    quiet();
+    busy(false);
+    $("text").value = "";
+    screen();
+    $("text").focus();
+  }
+
+  $("ask").onsubmit = function (event) {
+    event.preventDefault();
+    var value = $("text").value.replace(/^\s+|\s+$/g, "");
+    if (!value || request) return;
+    $("text").value = "";
+    if (token) return ask(value);
+    token = value;
+    save("token", value);
+    screen();
+  };
+  $("again").onclick = reset;
+  $("forget").onclick = function () { token = null; save("token", null); reset(); };
+  $("voice").onclick = function () { speaking = !speaking; save("voice", speaking ? "on" : "off"); if (!speaking) quiet(); label(); };
+  $("mic").onclick = function () {
+    quiet();
+    var listener = new Recognition(), heard = false;
+    listener.lang = navigator.language || "en-US";
+    listener.onresult = function (event) { heard = true; ask(event.results[0][0].transcript); };
+    listener.onerror = function () { heard = true; busy(false); show("Ask Claude Code", "I could not use the microphone. Please type your question."); };
+    listener.onend = function () { if (!heard) { busy(false); show("Ask Claude Code", "I didn't hear anything. Please try again."); } };
+    busy(true);
+    show("Listening…", "Ask your question.");
+    try { listener.start(); } catch (e) { listener.onerror(); }
+  };
+
+  label();
+  screen();
+  $("text").focus();
+})();
+</script>
+</body>
+</html>
